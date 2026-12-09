@@ -55,3 +55,79 @@ LIMIT 5;
 df_3_tabelas = pd.read_sql_query(query_3_tabelas, conexao)
 print("\nRelatório 3 Tabelas (SQLite):")
 print(df_3_tabelas)
+
+# Fazer erxercicios 7. Atividade Prática Guiada​
+
+# Desafio 1 (Filtro + JOIN): Liste nome da cliente, data e valor dos pedidos acima de R$ 1.000, ordenando do maior para o menor.
+# Dica: use WHERE p.valor_total > 1000 ORDER BY p.valor_total DESC
+
+query_desafio_1 = '''
+SELECT 
+    c.nome AS cliente, 
+    p.data_pedido, 
+    p.valor_total
+FROM pedidos p
+JOIN clientes c ON p.id_cliente = c.id_cliente
+WHERE p.valor_total > 1000
+ORDER BY p.valor_total DESC;
+'''
+
+df_desafio_1 = pd.read_sql_query(query_desafio_1, conexao)
+print("\n--- Desafio 1: Pedidos > R$ 1.000 ---")
+print(df_desafio_1)
+
+# Como funciona - Desafio 1
+# • JOIN clientes c: Cruza os pedidos com os clientes para pegar o nome.
+# • WHERE p.valor_total > 1000: Filtra os registros antes de exibir.
+# • ORDER BY p.valor_total DESC: Ordena de forma decrescente (DESC = do maior para o menor).
+
+
+# Desafio 2 (Ranking de Clientes): Descubra quanto cada cliente gastou no total (SUM) e mostre o Top 5.
+# Dica: use GROUP BY c.nome  e  SUM(p.valor_total)
+
+query_desafio_2 = '''
+SELECT 
+    c.nome AS cliente, 
+    SUM(p.valor_total) AS total_gasto
+FROM pedidos p
+JOIN clientes c ON p.id_cliente = c.id_cliente
+GROUP BY c.id_cliente, c.nome
+ORDER BY total_gasto DESC
+LIMIT 5;
+'''
+
+df_desafio_2 = pd.read_sql_query(query_desafio_2, conexao)
+print("\n--- Desafio 2: Top 5 Clientes ---")
+print(df_desafio_2)
+
+# Como funciona - Desafio 2
+# • SUM(p.valor_total): Soma todos os pedidos pertencentes ao mesmo grupo.
+# • GROUP BY c.id_cliente, c.nome: Agrupa as linhas por cliente (incluir o id_cliente garante que duas "Anas Silvas" diferentes não sejam somadas juntas).
+# • LIMIT 5: Corta o resultado para mostrar apenas os 5 primeiros do ranking.
+
+
+# Desafio 3 (Bônus): Junte pedidos + produtos e veja qual categoria faturou mais!
+
+query_desafio_3 = '''
+SELECT 
+    pr.categoria, 
+    SUM(p.valor_total) AS faturamento_total
+FROM pedidos p
+JOIN produtos pr ON p.id_produto = pr.id_produto
+GROUP BY pr.categoria
+ORDER BY faturamento_total DESC;
+'''
+
+df_desafio_3 = pd.read_sql_query(query_desafio_3, conexao)
+print("\n--- Desafio 3: Faturamento por Categoria ---")
+print(df_desafio_3)
+
+# Como funciona - Desafio 3
+# • JOIN produtos pr: Liga a tabela de vendas (pedidos) ao catálogo (produtos) usando o id_produto.
+# • GROUP BY pr.categoria: Reúne todos os produtos vendidos dentro da mesma categoria para somar o valor total de cada uma.
+# • ORDER BY faturamento_total DESC: Coloca a categoria campeã de vendas no topo da tabela.
+
+# Dica extra:
+# Lembre-se de colocar o conexao.close() apenas depois de rodar esses três blocos de código, senão o Python avisará que o banco já está fechado!
+
+conexao.close()  # Encerra a conexão com o banco de dados
